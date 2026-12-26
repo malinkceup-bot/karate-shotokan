@@ -132,6 +132,21 @@ const fechar=()=>{d.classList.add('fim');document.documentElement.style.overflow
 const tecla=e=>{if(e.key==='Escape'){e.preventDefault();fechar()}};
 d.querySelector('button').onclick=fechar;addEventListener('keydown',tecla);d.querySelector('button').focus({preventScroll:true});
 };
+const lemas=['Respeitar acima de tudo.','Conter o espírito de agressão.','Criar um intuito de esforço.','Esforçar-se para a formação do caráter.','Fidelidade para com o verdadeiro caminho da razão.'];
+const cssK=document.createElement('style');
+cssK.textContent=`#dojokun{max-width:480px;margin:36px auto 8px;text-align:center;font-family:'Shippori Mincho',serif}
+#dojokun i{display:block;height:18px;border-radius:9px;background:linear-gradient(#8a5a2b,#4a2c12 55%,#2b1808);box-shadow:0 4px 10px rgba(0,0,0,.4);position:relative;z-index:1}
+#dojokun>div{margin:-4px 14px;padding:26px 20px;color:#2b1a0c;background:radial-gradient(ellipse at center,#f6e7c1 55%,#d9bd83);box-shadow:inset 0 0 28px rgba(110,70,20,.45);overflow:hidden;animation:abDesenrola 1.8s ease-out both}
+#dojokun b{display:block;font-size:1.5rem;letter-spacing:.2em;color:#8c1c13}
+#dojokun small{display:block;font-size:.95rem;margin-bottom:10px;letter-spacing:.15em}
+#dojokun p{margin:0;padding:10px 0;font-size:1.08rem;line-height:1.5;color:#2b1a0c;border-top:1px solid rgba(80,45,10,.25)}
+@keyframes abDesenrola{from{max-height:0;padding-top:0;padding-bottom:0}to{max-height:700px}}
+@media(prefers-reduced-motion:reduce){#dojokun>div{animation:none}}`;
+document.head.appendChild(cssK);
+const pergaminho=()=>{const h=document.querySelector('#root section.hero');if(!h||document.getElementById('dojokun'))return;
+const k=document.createElement('div');k.id='dojokun';
+k.innerHTML='<i></i><div><b lang="ja">道場訓</b><small>DOJO KUN</small>'+lemas.map(l=>'<p>'+l+'</p>').join('')+'</div><i></i>';const c=[...h.children].find(e=>e.textContent.startsWith('Site criado'));h.insertBefore(k,c||null)};
+new MutationObserver(pergaminho).observe(document.body,{childList:true,subtree:true});
 const v=document.createElement('button');v.type='button';v.textContent='🐯 Ver abertura';
 v.style.cssText='position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;background:#000;color:#e9c46a;border:1px solid #b8923f;box-shadow:0 6px 18px rgba(0,0,0,.3)';
 v.onclick=abrir;document.body.appendChild(v);
