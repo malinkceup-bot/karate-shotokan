@@ -120,8 +120,7 @@ const css=`#ab{position:fixed;inset:0;z-index:100;background:#000;display:flex;f
 #ab button{margin-top:14px;background:none;color:#f3e3b0;border:1px solid #b8923f;padding:9px 28px;animation:abSobe 1s 3.1s both}
 @keyframes abSurge{from{opacity:0}}@keyframes abZoom{from{transform:scale(1.14)}}@keyframes abAcende{to{opacity:1}}
 @keyframes abPulsa{50%{opacity:.55;transform:scale(1.18)}}@keyframes abSobe{from{opacity:0;transform:translateY(10px)}}
-@keyframes abCorre{0%{stroke-dashoffset:100;opacity:0}20%,75%{opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
-@media(prefers-reduced-motion:reduce){#ab *{animation:none!important}#ab .olho,#ab .halo{opacity:1}}`;
+@keyframes abCorre{0%{stroke-dashoffset:100;opacity:0}20%,75%{opacity:.85}100%{stroke-dashoffset:0;opacity:0}}`;
 const lados=['M425 862C330 850 250 800 190 720S90 560 100 440C112 340 190 260 150 185C140 130 160 95 185 100C240 130 260 175 300 150S390 105 432 108',
 'M20 930C90 830 70 740 55 650S60 470 120 380','M130 1100C190 990 260 930 330 880'];
 const aura=lados.map(d=>`<path pathLength="100" d="${d}"/><path pathLength="100" d="${d}" transform="matrix(-1 0 0 1 864 0)"/>`).join('');
@@ -150,8 +149,7 @@ cssK.textContent=`#dojokun{max-width:480px;margin:36px auto 8px;text-align:cente
 #dojokun b{display:block;font-size:1.5rem;letter-spacing:.2em;color:#8c1c13}
 #dojokun small{display:block;font-size:.95rem;margin-bottom:10px;letter-spacing:.15em}
 #dojokun p{margin:0;padding:10px 0;font-size:1.08rem;line-height:1.5;color:#2b1a0c;border-top:1px solid rgba(80,45,10,.25)}
-@keyframes abDesenrola{from{max-height:0;padding-top:0;padding-bottom:0}to{max-height:700px}}
-@media(prefers-reduced-motion:reduce){#dojokun>div{animation:none}}`;
+@keyframes abDesenrola{from{max-height:0;padding-top:0;padding-bottom:0}to{max-height:700px}}`;
 document.head.appendChild(cssK);
 const pergaminho=()=>{const h=document.querySelector('#root section.hero');if(!h||document.getElementById('dojokun'))return;
 const k=document.createElement('div');k.id='dojokun';
