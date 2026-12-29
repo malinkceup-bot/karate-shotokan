@@ -108,7 +108,10 @@ details.item.faixa{position:relative;border-left:1px solid var(--ln);padding-lef
 .emb-q{position:relative;width:100%;max-width:760px;aspect-ratio:1;margin:14px 0;background:var(--box);border:1px solid var(--ln);border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
 .emb-q svg{position:absolute;inset:0;width:100%;height:100%}.seta-l{stroke:#e63946;stroke-width:.7}.seta-l.on{stroke-width:1.6}.seta-toque{stroke:transparent;stroke-width:5;cursor:move}
 .emb-mov,.emb-nota,.emb-h{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
-.emb-mov{width:10.5%;aspect-ratio:1;border:2px solid #e63946;border-radius:8px;background:#fff}.emb-mov.obs{border-color:#e9c46a;border-width:3px}.emb-mov.on{box-shadow:0 0 0 5px rgba(233,196,106,.8);z-index:2}
+.emb-mov{width:10.5%;aspect-ratio:1;border:2px solid #e63946;border-radius:8px;background:#fff}.emb-q .emb-mov.apagado{opacity:.12}
+.emb-q .emb-mov.antes{opacity:.55;z-index:2}
+.emb-q .emb-mov.agora{opacity:1;z-index:3;box-shadow:0 0 0 5px rgba(233,196,106,.8)}
+.emb-mov.obs{border-color:#e9c46a;border-width:3px}.emb-mov.on{box-shadow:0 0 0 5px rgba(233,196,106,.8);z-index:2}
 .emb-mov img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px;pointer-events:none}
 .emb-mov span{position:absolute;top:-7px;left:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e63946;color:#fff;font:700 .7rem/20px sans-serif;text-align:center;white-space:nowrap;pointer-events:none}
 .emb-nota{max-width:38%;padding:5px 8px;border-radius:6px;background:#f6e7c1;color:#2b1a0c;font-size:.75rem;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}.emb-nota.on{outline:3px solid #e63946}
@@ -464,7 +467,7 @@ function embusen(kata,n,arr,extras,adm){
  const salvar=()=>{M.embusen[kata]=E;salvarLista(false)};
  const movs=[];for(let i=0;i<n;i++){const m=arr[i]||{};movs.push({k:{i},r:m.r||String(i+1),m});extras.filter(x=>+x.pos===i+1).forEach(x=>{x.id=x.id||'e'+Math.random().toString(36).slice(2,8);movs.push({k:{e:x.id},r:x.r||'EXTRA',m:x})})}
  const ache=p=>movs.findIndex(v=>p.e?v.k.e===p.e:v.k.i===p.i);
- const raiz=el('div','emb'),quadro=el('div','emb-q'),painel=el('div','emb-p');let sel=null;
+ const raiz=el('div','emb'),quadro=el('div','emb-q'),painel=el('div','emb-p');let sel=null,modo=false,atualP=null;
  const lim=v=>Math.round(Math.max(3,Math.min(97,v))*10)/10;
  const arrasta=(alvo,o,mover)=>{alvo.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sel=o;if(!adm){pinta();return}
   const r=quadro.getBoundingClientRect();let ux=e.clientX,uy=e.clientY,mexeu=false;const livre={x:o.x,y:o.y};
@@ -476,11 +479,13 @@ function embusen(kata,n,arr,extras,adm){
   quadro.textContent='';const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');const W=quadro.clientWidth||760,H=quadro.clientHeight||760,px=v=>v*W/100,py=v=>v*H/100;svg.setAttribute('viewBox','0 0 '+W+' '+H);
   svg.innerHTML='<defs><marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e63946"/></marker></defs>';quadro.append(svg);
   const ordem=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b)),folga=110*z*.6+4;
-  ordem.slice(1).forEach((b,i)=>{const a=ordem[i],x1=px(a.x),y1=py(a.y),x2=px(b.x),y2=py(b.y),d=Math.hypot(x2-x1,y2-y1);if(d<=folga*2+8)return;const ux=(x2-x1)/d*folga,uy=(y2-y1)/d*folga,l=document.createElementNS(NS,'line');[['x1',x1+ux],['y1',y1+uy],['x2',x2-ux],['y2',y2-uy],['class','seta-l'],['marker-end','url(#seta)']].forEach(([k,v])=>l.setAttribute(k,v));svg.append(l)});
+  if(ordem.includes(sel))atualP=sel;else if(!ordem.includes(atualP))atualP=ordem[0]||null;
+  const ia=ordem.indexOf(atualP),antP=ia>0?ordem[ia-1]:null;
+  ordem.slice(1).forEach((b,i)=>{const a=ordem[i];if(modo&&b!==atualP)return;const x1=px(a.x),y1=py(a.y),x2=px(b.x),y2=py(b.y),d=Math.hypot(x2-x1,y2-y1);if(d<=folga*2+8)return;const ux=(x2-x1)/d*folga,uy=(y2-y1)/d*folga,l=document.createElementNS(NS,'line');[['x1',x1+ux],['y1',y1+uy],['x2',x2-ux],['y2',y2-uy],['class','seta-l'],['marker-end','url(#seta)']].forEach(([k,v])=>l.setAttribute(k,v));svg.append(l)});
   const junto=(x,y)=>E.p.some(p=>Math.hypot(p.x-x,p.y-y)<12);
   E.s.filter(s=>!(junto(s.x1,s.y1)&&junto(s.x2,s.y2))).forEach(s=>{[['seta-l',''],['seta-toque','']].forEach(([cls])=>{const l=document.createElementNS(NS,'line');['x1','y1','x2','y2'].forEach(a=>l.setAttribute(a,a[0]==='x'?px(s[a]):py(s[a])));l.setAttribute('class',cls+(sel===s?' on':''));if(cls==='seta-l')l.setAttribute('marker-end','url(#seta)');else arrasta(l,s,(dx,dy)=>{s.x1=lim(s.x1+dx);s.x2=lim(s.x2+dx);s.y1=lim(s.y1+dy);s.y2=lim(s.y2+dy)});svg.append(l)})});
   E.n.forEach(o=>ponto('emb-nota',o.t||'Observação',o.x,o.y,o,(dx,dy)=>{o.x=lim(o.x+dx);o.y=lim(o.y+dy)}));
-  E.p.forEach(p=>{const v=movs[ache(p)];if(v){const d=ponto('emb-mov'+(p.o?' obs':''),'',p.x,p.y,p,(dx,dy)=>{p.x=lim(p.x+dx);p.y=lim(p.y+dy)});if(v.m.u)d.append(Object.assign(el('img',''),{src:optU(v.m.u,'w_200'),alt:v.m.n||''}));d.append(el('span','',v.r))}});
+  E.p.forEach(p=>{const v=movs[ache(p)];if(v){const d=ponto('emb-mov'+(p.o?' obs':''),'',p.x,p.y,p,(dx,dy)=>{p.x=lim(p.x+dx);p.y=lim(p.y+dy)});if(v.m.u)d.append(Object.assign(el('img',''),{src:optU(v.m.u,'w_200'),alt:v.m.n||''}));d.append(el('span','',v.r));if(modo)d.classList.add(p===atualP?'agora':p===antP?'antes':'apagado')}});
   if(adm&&E.s.includes(sel))[[1],[2]].forEach(([k])=>ponto('emb-h','',sel['x'+k],sel['y'+k],sel,(dx,dy)=>{sel['x'+k]=lim(sel['x'+k]+dx);sel['y'+k]=lim(sel['y'+k]+dy)}));
   if(soQuadro)return;
   painel.textContent='';if(!sel){painel.append(el('p','md',adm?'Toque em um item do mapa para editar. Arraste para posicionar.':'Toque em um número ou use as setas para seguir o kata.'));return}
@@ -488,7 +493,8 @@ function embusen(kata,n,arr,extras,adm){
   if(E.p.includes(sel)){const v=movs[ache(sel)];painel.append(el('b','',v.r+' · '+(v.m.n||'Movimento')));if(v.m.u)painel.append(Object.assign(el('img',''),{src:optU(v.m.u,'w_500'),alt:v.m.n||''}));campo('o','Instrução: o que fazer a seguir')}
   else if(E.n.includes(sel))campo('t','Escreva a observação');else painel.append(el('b','','Seta: arraste as bolinhas para apontar.'));
   if(adm)painel.append(btn('Apagar do mapa',()=>{[E.p,E.s,E.n].forEach(l=>{const i=l.indexOf(sel);if(i>=0)l.splice(i,1)});sel=null;pinta();salvar()}))}
- const passo=d=>{const l=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b));if(!l.length)return;const i=l.indexOf(sel);sel=l[i<0?0:(i+d+l.length)%l.length];pinta()};
+ const passo=d=>{const l=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b));if(!l.length)return;const i=l.indexOf(sel);const j=i<0?l.indexOf(atualP):i;sel=l[j<0?0:(j+d+l.length)%l.length];pinta();centrar(sel.x,sel.y)};
+ const bPasso=btn('▶ Passo a passo',()=>{modo=!modo;bPasso.textContent=modo?'✕ Ver tudo junto':'▶ Passo a passo';bPasso.classList.toggle('primary',modo);if(modo){sel=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b))[0]||null;pinta();if(sel)centrar(sel.x,sel.y)}else pinta()});
  const poe=(lista,o)=>{lista.push(o);sel=o;pinta();salvar()};
  if(adm){const es=el('select','movsel');es.setAttribute('aria-label','Movimento para colocar no mapa');movs.forEach((v,i)=>{const op=el('option','',v.r+' · '+(v.m.n||'Movimento'));op.value=i;es.append(op)});
   const prox=movs.findIndex(v=>!E.p.some(p=>movs[ache(p)]===v));es.value=Math.max(0,prox);
@@ -502,7 +508,7 @@ function embusen(kata,n,arr,extras,adm){
  quadro.onpointerdown=e=>{if(e.pointerType==='touch'||e.button)return;e.preventDefault();const x=e.clientX,y=e.clientY,l=vp.scrollLeft,t=vp.scrollTop,mv=ev=>{vp.scrollLeft=l-(ev.clientX-x);vp.scrollTop=t-(ev.clientY-y)},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
  const cheia=btn('⛶ Tela cheia',()=>{const on=raiz.classList.toggle('cheia');cheia.textContent=on?'✕ Sair da tela cheia':'⛶ Tela cheia';document.body.style.overflow=on?'hidden':''});
  new ResizeObserver(()=>{if(quadro.clientWidth){pinta(true);if(!centrado){centrado=true;const q=E.p[0]||{x:50,y:50};centrar(q.x,q.y)}}else document.body.style.overflow=''}).observe(quadro);
- raiz.append(el('div','mbtns2',cheia,btn('− Afastar',()=>zoom(z/1.25)),btn('+ Aproximar',()=>zoom(z*1.25)),btn('Ver tudo',verTudo)),vp,el('div','mbtns2',btn('◀ Anterior',()=>passo(-1)),btn('Próximo ▶',()=>passo(1))),painel);pinta();return raiz}
+ raiz.append(el('div','mbtns2',cheia,btn('− Afastar',()=>zoom(z/1.25)),btn('+ Aproximar',()=>zoom(z*1.25)),btn('Ver tudo',verTudo),bPasso),vp,el('div','mbtns2',btn('◀ Anterior',()=>passo(-1)),btn('Próximo ▶',()=>passo(1))),painel);pinta();return raiz}
 function movimentos(){
  const adm=art==='supabase',M=D.movimentos;M.katas=M.katas||{};M.soltos=M.soltos||[];
  const box=sec(tx('h2',U,'movAba'),tx('p',U,'movIntro'));
