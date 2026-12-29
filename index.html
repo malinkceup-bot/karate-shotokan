@@ -111,6 +111,10 @@ details.item.faixa{position:relative;border-left:1px solid var(--ln);padding-lef
 .emb-mov{width:10.5%;aspect-ratio:1;border:2px solid #e63946;border-radius:8px;background:#fff}.emb-q .emb-mov.apagado{opacity:.12}
 .emb-q .emb-mov.antes{opacity:.55;z-index:2}
 .emb-q .emb-mov.agora{opacity:1;z-index:3;box-shadow:0 0 0 5px rgba(233,196,106,.8)}
+.emb-nav{position:absolute;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px;border-radius:30px;background:var(--box);border:1px solid var(--ln);box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap;cursor:default}
+.emb-nav button{min-width:52px;min-height:44px;margin:0;border-radius:22px;touch-action:manipulation}
+.emb-nav span{font-size:.85rem}
+@media(max-width:700px){.emb.cheia.passando .extra-controls{display:none}.emb.cheia .emb-vp{height:68vh;height:68dvh}.emb.cheia .mbtns2{gap:6px;margin:4px 0}.emb.cheia .mbtns2 button{padding:8px 10px;font-size:.8rem}}
 .emb-mov.obs{border-color:#e9c46a;border-width:3px}.emb-mov.on{box-shadow:0 0 0 5px rgba(233,196,106,.8);z-index:2}
 .emb-mov img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px;pointer-events:none}
 .emb-mov span{position:absolute;top:-7px;left:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e63946;color:#fff;font:700 .7rem/20px sans-serif;text-align:center;white-space:nowrap;pointer-events:none}
@@ -487,6 +491,7 @@ function embusen(kata,n,arr,extras,adm){
   E.n.forEach(o=>ponto('emb-nota',o.t||'Observação',o.x,o.y,o,(dx,dy)=>{o.x=lim(o.x+dx);o.y=lim(o.y+dy)}));
   E.p.forEach(p=>{const v=movs[ache(p)];if(v){const d=ponto('emb-mov'+(p.o?' obs':''),'',p.x,p.y,p,(dx,dy)=>{p.x=lim(p.x+dx);p.y=lim(p.y+dy)});if(v.m.u)d.append(Object.assign(el('img',''),{src:optU(v.m.u,'w_200'),alt:v.m.n||''}));d.append(el('span','',v.r));if(modo)d.classList.add(p===atualP?'agora':p===antP?'antes':'apagado')}});
   if(adm&&E.s.includes(sel))[[1],[2]].forEach(([k])=>ponto('emb-h','',sel['x'+k],sel['y'+k],sel,(dx,dy)=>{sel['x'+k]=lim(sel['x'+k]+dx);sel['y'+k]=lim(sel['y'+k]+dy)}));
+  if(modo&&atualP){const nav=el('div','emb-nav',btn('◀',()=>passo(-1)),el('span','',(ordem.indexOf(atualP)+1)+' / '+ordem.length),btn('▶',()=>passo(1)));nav.onpointerdown=e=>e.stopPropagation();const acima=atualP.y>85,dist=55*z+10;nav.style.left=Math.max(100,Math.min(2800*z-100,atualP.x*28*z))+'px';nav.style.top=(atualP.y*20*z+(acima?-dist:dist))+'px';if(acima)nav.style.transform='translate(-50%,-100%)';quadro.append(nav)}
   if(soQuadro)return;
   painel.textContent='';if(!sel){painel.append(el('p','md',adm?'Toque em um item do mapa para editar. Arraste para posicionar.':'Toque em um número ou use as setas para seguir o kata.'));return}
   const campo=(chave,rotulo)=>{if(!adm){if(sel[chave])painel.append(el('p','',sel[chave]));return}const t=el('textarea','');t.value=sel[chave]||'';t.placeholder=rotulo;t.setAttribute('aria-label',rotulo);t.oninput=()=>{sel[chave]=t.value;pinta(true)};t.onchange=salvar;painel.append(t)};
@@ -494,7 +499,7 @@ function embusen(kata,n,arr,extras,adm){
   else if(E.n.includes(sel))campo('t','Escreva a observação');else painel.append(el('b','','Seta: arraste as bolinhas para apontar.'));
   if(adm)painel.append(btn('Apagar do mapa',()=>{[E.p,E.s,E.n].forEach(l=>{const i=l.indexOf(sel);if(i>=0)l.splice(i,1)});sel=null;pinta();salvar()}))}
  const passo=d=>{const l=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b));if(!l.length)return;const i=l.indexOf(sel);const j=i<0?l.indexOf(atualP):i;sel=l[j<0?0:(j+d+l.length)%l.length];pinta();centrar(sel.x,sel.y)};
- const bPasso=btn('▶ Passo a passo',()=>{modo=!modo;bPasso.textContent=modo?'✕ Ver tudo junto':'▶ Passo a passo';bPasso.classList.toggle('primary',modo);if(modo){sel=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b))[0]||null;pinta();if(sel)centrar(sel.x,sel.y)}else pinta()});
+ const bPasso=btn('▶ Passo a passo',()=>{modo=!modo;bPasso.textContent=modo?'✕ Ver tudo junto':'▶ Passo a passo';bPasso.classList.toggle('primary',modo);raiz.classList.toggle('passando',modo);if(modo){if(innerWidth<700){if(!raiz.classList.contains('cheia'))cheia.click();z=Math.max(z,.7);tam()}sel=E.p.filter(p=>ache(p)>=0).sort((a,b)=>ache(a)-ache(b))[0]||null;pinta();if(sel)centrar(sel.x,sel.y)}else pinta()});
  const poe=(lista,o)=>{lista.push(o);sel=o;pinta();salvar()};
  if(adm){const es=el('select','movsel');es.setAttribute('aria-label','Movimento para colocar no mapa');movs.forEach((v,i)=>{const op=el('option','',v.r+' · '+(v.m.n||'Movimento'));op.value=i;es.append(op)});
   const prox=movs.findIndex(v=>!E.p.some(p=>movs[ache(p)]===v));es.value=Math.max(0,prox);
