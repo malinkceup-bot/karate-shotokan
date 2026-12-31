@@ -146,6 +146,7 @@ details.item.faixa{position:relative;border-left:1px solid var(--ln);padding-lef
 .aviso-c p{white-space:pre-line;line-height:1.5}.aviso-c textarea{width:100%;min-height:170px;box-sizing:border-box;margin-bottom:10px;font:inherit}.aviso-b{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #ab,.brand-logo{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #ab svg,#ab svg *,.brand-logo{pointer-events:none!important;-webkit-user-drag:none}
+#sino{position:fixed;left:14px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;background:#000;color:#e9c46a;border:1px solid #b8923f;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .desenhando{cursor:crosshair}.desenhando>:not(svg){pointer-events:none!important;opacity:.5}.desenhando svg line{pointer-events:none}
 .emb-q.num .emb-mov{width:34px!important;height:34px!important;border-radius:50%!important;background:#e63946!important}.emb-q.num .emb-mov img{display:none}.emb-q.num .emb-mov span{inset:0!important;display:flex;align-items:center;justify-content:center;background:none}
 .emb-card{display:none}
@@ -276,10 +277,11 @@ async function enviarImg(file){
 const AVISO='Este site ainda está em desenvolvimento. Alguns movimentos e nomenclaturas podem não estar 100% corretos.\n\nSe você tiver alguma sugestão ou encontrar um erro, fale com o proprietário do site. Oss!';
 const lerAviso=()=>D.movimentos.aviso||{t:AVISO};
 function caixa(titulo,...itens){const f=el('div','aviso-f'),c=el('div','aviso-c',el('h3','',titulo),...itens);c.setAttribute('role','dialog');c.setAttribute('aria-label',titulo);f.append(c);document.body.append(f);return f}
-function avisoEntrada(previa){const a=lerAviso();if(!previa){let v;try{v=sessionStorage.getItem('aviso')}catch(e){}if(a.off||!a.t||v===a.t)return}
- const f=caixa('Aviso',el('p','',a.t),btn('Entendi',()=>{f.remove();if(!previa)try{sessionStorage.setItem('aviso',a.t)}catch(e){}}))}
+function avisoEntrada(previa){const a=lerAviso();const hoje=new Date().toDateString()+'|'+a.t;if(!previa){sino();if(a.off||!a.t)return;try{if(localStorage.getItem('aviso')===hoje)return}catch(e){}}if(document.querySelector('.aviso-f'))return;
+ const f=caixa('Aviso',el('p','',a.t),btn('Entendi',()=>{f.remove();if(!previa)try{localStorage.setItem('aviso',hoje)}catch(e){}}))}
+function sino(){const a=lerAviso();let b=document.getElementById('sino');if(a.off||!a.t){if(b)b.remove();return}if(b)return;b=el('button','','🔔 Aviso');b.id='sino';b.type='button';b.onclick=()=>avisoEntrada(true);document.body.append(b)}
 function editarAviso(){const a=lerAviso(),t=el('textarea',''),m=el('input','');t.value=a.t||'';t.setAttribute('aria-label','Texto do aviso');m.type='checkbox';m.checked=!a.off;
- const f=caixa('Aviso de entrada',t,el('label','',m,' Mostrar o aviso para quem entrar'),el('div','aviso-b',btn('Salvar',()=>{D.movimentos.aviso={t:t.value.trim(),off:!m.checked};f.remove();salvarLista(false)}),btn('Cancelar',()=>f.remove())))}
+ const f=caixa('Aviso de entrada',t,el('label','',m,' Mostrar o aviso para quem entrar'),el('div','aviso-b',btn('Salvar',()=>{D.movimentos.aviso={t:t.value.trim(),off:!m.checked};f.remove();sino();salvarLista(false)}),btn('Cancelar',()=>f.remove())))}
 function login(){
  const box=el('div','login');
  if(!mostrarLogin){const b=btn(U.criador,()=>{mostrarLogin=true;draw()});b.className='linkbtn';box.append(b);return box}
